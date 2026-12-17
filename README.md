@@ -37,6 +37,19 @@ Then open your coding agent in your project folder and type `/start` (or `/help`
 - **One small step at a time**: State lives in `.do-something/` (`brief.md`, `plan.md`, `decisions.md`, `ledger.md`) with a single `## Next Step` cursor, so you never lose your place.
 - **Proof before "done"**: Every build, review, logo, and README step runs real checks and writes receipts. No "it should work" claims.
 
+## Professional engineering track
+
+`do-something` is beginner-friendly without being beginner-only. When a project grows beyond a small prototype, the professional track adds four deeper disciplines:
+
+- `/architecture` makes boundaries, invariants, failure behavior, and tradeoffs explicit.
+- `/delivery` turns accepted work into dependency-aware vertical slices with Definitions of Ready and Done.
+- `/production-readiness` checks security, reliability, data, compatibility, operations, and user trust.
+- `/maintainership` prepares the contributor, issue, support, release, and long-term maintenance surface.
+
+The full quality bar is documented in [`docs/MAXIMUM-POTENTIAL-CHECKLIST.md`](docs/MAXIMUM-POTENTIAL-CHECKLIST.md). It is an evidence checklist, not a claim that every project needs every item.
+
+See the [`compatibility matrix`](docs/COMPATIBILITY.md) for the exact difference between automatic Claude hook enforcement and instruction-only Codex or universal-harness support.
+
 ## Copy-paste examples
 
 Start from a rough idea:
@@ -71,8 +84,8 @@ See a complete end-to-end dogfood run (a working photo-renamer CLI called `snapd
 ## What is inside
 
 - **12 focused agent roles** in `src/agents/`: `do-something`, `idea-sharpener`, `planner`, `builder`, `debugger`, `reviewer`, `qa-verifier`, `repo-polisher`, `brand-designer`, `readme-writer`, `launcher`, and `safety-guard`.
-- **15 skills** in `src/skills/` compiled once into `.claude/`, `.codex/`, and `.agents/`:
-  - **User-invoked**: `/start`, `/help`, `/sharpen-idea`, `/scope`, `/plan`, `/polish-repo`, `/make-logo`, `/brand-kit`, `/write-readme`, `/launch-check`.
+- **19 skills** in `src/skills/` compiled once into `.claude/`, `.codex/`, and `.agents/`:
+  - **User-invoked**: `/start`, `/help`, `/sharpen-idea`, `/scope`, `/plan`, `/architecture`, `/delivery`, `/production-readiness`, `/maintainership`, `/polish-repo`, `/make-logo`, `/brand-kit`, `/write-readme`, `/launch-check`.
   - **Model-invoked**: `build-tdd`, `debug`, `review`, `verify`, `safety-guard`.
 - **Safety guard hook** (`src/hooks/safety-guard.sh`): blocks accidental destructive deletes, force pushes to `main`, and staging `.env` or key files.
 

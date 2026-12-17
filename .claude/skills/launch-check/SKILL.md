@@ -21,6 +21,6 @@ If any item fails, stop and give the user the exact one-line fix.
 ## Launch Kit
 
 Once all gates are green, generate using [references/announce-kit.md](references/announce-kit.md):
-- Plain-language v0.1.0 release notes.
+- Plain-language release notes for the version declared by the project package or release manifest.
 - Exact `git tag` and `git push` commands (the user runs these themselves).
 - Short, honest announcement drafts (GitHub Release body + 1 short social post) with zero hype or fake numbers.

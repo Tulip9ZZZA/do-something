@@ -2,6 +2,13 @@
 
 All notable changes to `do-something` are documented here.
 
+## Unreleased
+
+### Added
+- Professional Engineering Track for architecture, dependency-aware delivery, production readiness, and maintainership.
+- `docs/MAXIMUM-POTENTIAL-CHECKLIST.md`, an evidence-based quality checklist for professional open-source projects.
+- Front-door routing for growing or high-risk projects.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

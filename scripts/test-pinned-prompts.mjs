@@ -24,6 +24,10 @@ const PINS = [
   ["src/skills/write-readme/SKILL.md", /docs\/DEMO_TODO\.md/, "write-readme must create docs/DEMO_TODO.md"],
   ["src/skills/launch-check/SKILL.md", /\.do-something\/ledger\.md/, "launch-check must check ledger receipts"],
   ["src/skills/safety-guard/SKILL.md", /fail-closed decision, fail-open harness/i, "safety-guard must state fail-closed/fail-open rule"],
+  ["src/skills/architecture/SKILL.md", /Every boundary has a reason/i, "architecture must require justified boundaries"],
+  ["src/skills/delivery/SKILL.md", /Definition of Ready/i, "delivery must require readiness criteria"],
+  ["src/skills/production-readiness/SKILL.md", /READY WITH EXPLICIT RISKS/i, "production-readiness must separate explicit risks from blockers"],
+  ["src/skills/maintainership/SKILL.md", /Maintainer readiness/i, "maintainership must produce a readiness decision"],
 ];
 
 const failures = [];

@@ -2,12 +2,12 @@
 
 ## 1. Architecture Overview
 
-`do-something` is a single-source pack of 12 focused agent roles and 15 installable skills that guide a hesitant first-time author from a rough idea to a launch-ready open source repository.
+`do-something` is a single-source, evidence-carrying open-source launch system. It has 12 focused agent roles and 19 installable skills. The guided path helps a hesitant first-time author, while the Professional Engineering Track adds architecture, dependency-aware delivery, production readiness, and maintainership.
 
 ```
 src/
   agents/     (12 agent role specs, single source of truth)
-  skills/     (15 SKILL.md specs + references/, single source of truth)
+  skills/     (19 SKILL.md specs + references/, single source of truth)
   hooks/      (safety-guard.sh destructive command & secret guard)
       |
       v  scripts/compile-adapters.mjs (compile once, serve everywhere)
@@ -58,7 +58,7 @@ All 12 roles from the specification are kept as focused markdown specs in `src/a
 11. `launcher`: Runs final launch checklist, release notes, git tag guidance, and plain-language announcement kit.
 12. `safety-guard`: Blocks destructive commands and secret commits via hook (where supported) or plain instructions.
 
-## 4. Skill Roster (15 Skills)
+## 4. Skill Roster (19 Skills)
 
 ### User-invoked skills (`disable-model-invocation: true` in Claude, `allow_implicit_invocation: false` in Codex)
 Orchestration and milestone skills are human-triggered so the agent never hijacks a session:
@@ -67,6 +67,10 @@ Orchestration and milestone skills are human-triggered so the agent never hijack
 - `sharpen-idea`: Turns a rough idea into `.do-something/brief.md`.
 - `scope`: Trims the Idea Brief to the smallest useful v1.
 - `plan`: Produces an ordered build plan in `.do-something/plan.md`.
+- `architecture`: Makes boundaries, invariants, failure behavior, and tradeoffs explicit.
+- `delivery`: Converts accepted work into dependency-aware vertical slices with readiness and completion criteria.
+- `production-readiness`: Reviews security, reliability, data, compatibility, operations, and user trust.
+- `maintainership`: Prepares the contributor, support, issue, release, and maintenance surface.
 - `polish-repo`: Sets up professional repo files, CI, and health score.
 - `make-logo`: Creates 3 SVG logo directions, social preview, and PNG legibility checks.
 - `brand-kit`: Creates color palette (with WCAG contrast), safe fonts, and `brand/BRAND.md`.

@@ -3,8 +3,8 @@
 ## Release Commands (Run by the Author)
 ```bash
 git status
-git tag -a v0.1.0 -m "v0.1.0: initial public release"
-git push origin main --tags
+git tag -a v<version> -m "v<version>: <release summary>"
+git push <remote> <branch> --tags
 ```
 
 ## Plain-Language Announcement Structure

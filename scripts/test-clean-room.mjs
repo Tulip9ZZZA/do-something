@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Clean-room install test (snapcn pattern: test the installed artifact, not just source).
 // Creates an empty temp directory, runs `do-something init`, runs `do-something doctor`,
-// and verifies all 15 skills are discoverable across .claude/, .codex/, and .agents/.
+// and verifies all source skills are discoverable across .claude/, .codex/, and .agents/.
 
 import fs from "node:fs";
 import os from "node:os";
