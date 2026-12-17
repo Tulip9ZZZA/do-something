@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Runs every deterministic quality gate fail-closed.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+echo "=== 1. Safety Guard Self-Test ==="
+bash --norc --noprofile "$REPO_ROOT/src/hooks/safety-guard.sh" --self-test
+
+echo "=== 2. Skill Linter (Frontmatter + Classifier + Length + Banned Words) ==="
+node "$REPO_ROOT/scripts/lint-skills.mjs"
+
+echo "=== 3. Markdown Link Checker ==="
+node "$REPO_ROOT/scripts/check-links.mjs"
+
+echo "=== 4. Adapter Drift Check (.claude / .codex / .agents vs src/) ==="
+node "$REPO_ROOT/scripts/compile-adapters.mjs" --check
+
+echo "=== 5. Pinned-Prompt Regression Tests ==="
+node "$REPO_ROOT/scripts/test-pinned-prompts.mjs"
+
+echo "=== 6. Clean-Room Install + Doctor Test ==="
+node "$REPO_ROOT/scripts/test-clean-room.mjs"
+
+echo "=== 7. Dogfood Sample-Run Verification ==="
+if [ -f "$REPO_ROOT/examples/sample-run/test/snapdate.test.mjs" ]; then
+  node --test "$REPO_ROOT/examples/sample-run/test/snapdate.test.mjs"
+else
+  echo "FAIL: examples/sample-run/test/snapdate.test.mjs missing"
+  exit 1
+fi
+
+echo "=== 8. Repo Doctor Check ==="
+bash --norc --noprofile "$REPO_ROOT/scripts/doctor.sh" "$REPO_ROOT"
+
+echo ""
+echo "ALL 8 QUALITY GATES PASSED."
