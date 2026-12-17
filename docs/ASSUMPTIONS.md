@@ -1,0 +1,7 @@
+# Assumptions
+
+1. **Runtime baseline**: Users have Node.js 18+ (for `npx do-something init` and scripts) and `git`. Bash is available on macOS/Linux/WSL for `scripts/doctor.sh` and `src/hooks/safety-guard.sh`; plain-instruction fallback in `src/skills/safety-guard/SKILL.md` covers Windows or hookless harnesses.
+2. **P stack source**: `plugins-main.zip` was provided locally and contained `pstack` (MIT License, Copyright 2026 Lauren Tan), so P stack patterns were read directly from `pstack` rather than reconstructed from memory.
+3. **Zero external npm dependencies**: To make `npx do-something init` and CI gates work completely offline in clean-room environments without `npm install` network calls, all scripts use Node.js built-in modules (`fs`, `path`, `child_process`, `os`). Frontmatter parsing uses a strict deterministic YAML subset parser validated against nested structures and quoting pitfalls.
+4. **Dogfood sample project**: The sample idea ("a CLI that renames photos by date") was built as `snapdate` in `examples/sample-run/` as a zero-dependency Node CLI using EXIF/file mtime date parsing with dry-run support and automated tests, so `qa-verifier` can execute it deterministically without external media libraries.
+5. **Demo video placeholder**: Per Section 3.5, `README.md` includes a clearly marked hero visual slot and `docs/DEMO_TODO.md` explains the exact screen recording to capture later.
