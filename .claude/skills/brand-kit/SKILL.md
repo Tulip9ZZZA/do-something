@@ -1,6 +1,6 @@
 ---
 name: brand-kit
-description: "Create a small, practical brand kit in brand/BRAND.md with contrast-checked colors, free fonts, and usage rules. Use after make-logo or when a project needs consistent colors and typography. Do NOT use for drawing SVG logos (use make-logo) or repo CI setup (use polish-repo)."
+description: "Create a small, practical brand kit in brand/BRAND.md with contrast-checked colors, free fonts, and usage rules. Use when a project needs consistent colors, contrast checks, and typography after make-logo. Do NOT use for drawing SVG logos (use make-logo) or repo CI setup (use polish-repo)."
 disable-model-invocation: true
 ---
 

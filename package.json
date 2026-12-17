@@ -29,7 +29,7 @@
     "check:links": "node scripts/check-links.mjs",
     "test:prompts": "node scripts/test-pinned-prompts.mjs",
     "test:clean-room": "node scripts/test-clean-room.mjs",
-    "doctor": "bash --norc --noprofile scripts/doctor.sh",
-    "verify": "bash --norc --noprofile scripts/run-all-gates.sh"
+    "doctor": "env -u BASH_ENV bash scripts/doctor.sh",
+    "verify": "env -u BASH_ENV bash scripts/run-all-gates.sh"
   }
 }

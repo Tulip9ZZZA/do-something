@@ -79,7 +79,7 @@ function cmdDoctor(targetArg) {
   let hookOk = false;
   if (fs.existsSync(hook)) {
     try {
-      const out = execFileSync("bash", ["--norc", "--noprofile", hook, "--self-test"], { encoding: "utf8" });
+      const out = execFileSync("bash", [hook, "--self-test"], { encoding: "utf8", env: { ...process.env, BASH_ENV: "" } });
       hookOk = out.includes("6/6 passed");
     } catch {
       hookOk = false;

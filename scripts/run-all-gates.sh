@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs every deterministic quality gate fail-closed.
 set -euo pipefail
+unset BASH_ENV
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"

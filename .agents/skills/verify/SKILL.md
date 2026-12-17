@@ -1,6 +1,6 @@
 ---
 name: verify
-description: "Verify that the project installs, runs, and passes all tests and README commands from a clean directory. Use before polishing, launching, or claiming any feature is done. Do NOT use for diagnosing a known failing bug (use debug) or writing code (use build-tdd)."
+description: "Verify that the project installs, runs, and passes all tests and README commands from a clean directory. Use when checking a build before polishing, launching, or claiming any feature is done. Do NOT use for diagnosing a known failing bug (use debug) or writing code (use build-tdd)."
 ---
 
 # Verify
