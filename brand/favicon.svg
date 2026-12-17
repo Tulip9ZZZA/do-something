@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="do-something favicon">
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#141923"/>
+  <path d="M11 9 H7.5 V23 H11" fill="none" stroke="#F6F2EA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 16 H22.5 M19 11.5 L23.5 16 L19 20.5" fill="none" stroke="#F6F2EA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="8.5" r="2.8" fill="#F06440"/>
+</svg>

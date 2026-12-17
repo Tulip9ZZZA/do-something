@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="do-something social preview">
+  <rect width="1280" height="640" fill="#F6F2EA"/>
+  <rect x="40" y="40" width="1200" height="560" rx="24" fill="none" stroke="#DDD6C7" stroke-width="2"/>
+  <!-- Brand mark -->
+  <g transform="translate(96, 108)">
+    <rect x="0" y="0" width="88" height="88" rx="20" fill="#141923"/>
+    <path d="M30 24 H20 V64 H30" fill="none" stroke="#F6F2EA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 44 H64 M54 32 L66 44 L54 56" fill="none" stroke="#F6F2EA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="67" cy="22" r="6.5" fill="#F06440"/>
+  </g>
+  <text x="208" y="168" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="52" font-weight="800" letter-spacing="-1.4" fill="#141923">do-something</text>
+  <text x="96" y="292" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="54" font-weight="700" letter-spacing="-1.2" fill="#141923">Stop spiraling. Ship your open source idea.</text>
+  <text x="96" y="356" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="400" fill="#4C5565">An installable agent and skill pack for first-time open source authors.</text>
+  <!-- 3 plain step pills -->
+  <g transform="translate(96, 424)">
+    <rect x="0" y="0" width="230" height="54" rx="12" fill="#141923"/>
+    <text x="24" y="35" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" fill="#F6F2EA">1. Sharpen Idea</text>
+    <rect x="252" y="0" width="260" height="54" rx="12" fill="#141923"/>
+    <text x="276" y="35" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" fill="#F6F2EA">2. Build + Verify</text>
+    <rect x="534" y="0" width="268" height="54" rx="12" fill="#1B6B4F"/>
+    <text x="558" y="35" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" fill="#F6F2EA">3. Polish + Launch</text>
+  </g>
+  <!-- Bottom command strip -->
+  <text x="96" y="544" font-family="JetBrains Mono, ui-monospace, monospace" font-size="22" font-weight="600" fill="#C43E1C">$ npx do-something init</text>
+  <text x="455" y="544" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="500" fill="#4C5565">Claude Code  |  Codex  |  .agents/  |  MIT License</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72" role="img" aria-label="do-something logo">
+  <rect x="4" y="4" width="64" height="64" rx="14" fill="#141923"/>
+  <path d="M24 20 H17 V52 H24" fill="none" stroke="#F6F2EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 36 H49 M41 27 L50 36 L41 45" fill="none" stroke="#F6F2EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="51" cy="19" r="5" fill="#F06440"/>
+  <text x="86" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8" fill="#141923">do-something</text>
+</svg>
