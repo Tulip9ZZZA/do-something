@@ -1,0 +1,13 @@
+{
+  "name": "snapdate",
+  "version": "0.1.0",
+  "description": "Rename photo files by date safely with dry-run preview.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "snapdate": "./bin/snapdate.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/snapdate.test.mjs"
+  }
+}
