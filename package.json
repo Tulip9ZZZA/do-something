@@ -1,0 +1,35 @@
+{
+  "name": "do-something",
+  "version": "0.1.0",
+  "description": "An installable pack of agents and skills that takes a rough idea to a polished, launch-ready open source repository.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "do-something": "./bin/do-something.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "src/",
+    ".claude/",
+    ".codex/",
+    ".agents/",
+    "brand/",
+    "README.md",
+    "LICENSE",
+    "CREDITS.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build:adapters": "node scripts/compile-adapters.mjs",
+    "check:drift": "node scripts/compile-adapters.mjs --check",
+    "lint:skills": "node scripts/lint-skills.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test:prompts": "node scripts/test-pinned-prompts.mjs",
+    "test:clean-room": "node scripts/test-clean-room.mjs",
+    "doctor": "bash scripts/doctor.sh",
+    "verify": "bash scripts/run-all-gates.sh"
+  }
+}
