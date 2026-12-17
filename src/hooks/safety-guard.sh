@@ -17,18 +17,19 @@ emit_decision() {
 trap 'emit_decision "ask" "safety-guard hit an unexpected error and paused for your confirmation."; exit 0' ERR
 
 if [ "${1:-}" = "--self-test" ]; then
+  SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
   # Verify dangerous command is denied, secret commit is denied, safe command is allowed, bad JSON asks.
-  out1=$(printf '{"tool_input":{"command":"rm -rf /"}}' | bash "$0")
+  out1=$(printf '{"tool_input":{"command":"rm -rf /"}}' | bash "$SELF")
   echo "$out1" | grep -q '"permissionDecision":"deny"' || { echo "FAIL: rm -rf / not denied"; exit 1; }
-  out2=$(printf '{"tool_input":{"command":"git push --force origin main"}}' | bash "$0")
+  out2=$(printf '{"tool_input":{"command":"git push --force origin main"}}' | bash "$SELF")
   echo "$out2" | grep -q '"permissionDecision":"deny"' || { echo "FAIL: force push main not denied"; exit 1; }
-  out3=$(printf '{"tool_input":{"command":"git add .env"}}' | bash "$0")
+  out3=$(printf '{"tool_input":{"command":"git add .env"}}' | bash "$SELF")
   echo "$out3" | grep -q '"permissionDecision":"deny"' || { echo "FAIL: git add .env not denied"; exit 1; }
-  out4=$(printf '{"tool_input":{"command":"git reset --hard HEAD~1"}}' | bash "$0")
+  out4=$(printf '{"tool_input":{"command":"git reset --hard HEAD~1"}}' | bash "$SELF")
   echo "$out4" | grep -q '"permissionDecision":"ask"' || { echo "FAIL: git reset --hard not ask"; exit 1; }
-  out5=$(printf '{"tool_input":{"command":"npm test"}}' | bash "$0")
+  out5=$(printf '{"tool_input":{"command":"npm test"}}' | bash "$SELF")
   [ -z "$out5" ] || { echo "FAIL: safe command was blocked: $out5"; exit 1; }
-  out6=$(printf 'not-json-at-all' | bash "$0")
+  out6=$(printf 'not-json-at-all' | bash "$SELF")
   echo "$out6" | grep -q '"permissionDecision":"ask"' || { echo "FAIL: invalid JSON did not fail closed to ask"; exit 1; }
   echo "safety-guard self-test: 6/6 passed"
   exit 0
