@@ -4,6 +4,14 @@
   "description": "An installable pack of agents and skills that takes a rough idea to a polished, launch-ready open source repository.",
   "license": "MIT",
   "type": "module",
+  "keywords": [
+    "open-source",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "developer-tools",
+    "starter-kit"
+  ],
   "bin": {
     "do-something": "./bin/do-something.mjs"
   },
@@ -32,6 +40,7 @@
     "check:drift": "node scripts/compile-adapters.mjs --check",
     "lint:skills": "node scripts/lint-skills.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
     "test:prompts": "node scripts/test-pinned-prompts.mjs",
     "test:clean-room": "node scripts/test-clean-room.mjs",
     "test": "npm run verify",

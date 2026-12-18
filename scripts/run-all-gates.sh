@@ -21,7 +21,7 @@ node "$REPO_ROOT/scripts/compile-adapters.mjs" --check
 echo "=== 5. Pinned-Prompt Regression Tests ==="
 node "$REPO_ROOT/scripts/test-pinned-prompts.mjs"
 
-echo "=== 6. Clean-Room Install + Doctor Test ==="
+echo "=== 6. Clean-Room Install + CLI Failure-Path Tests ==="
 node "$REPO_ROOT/scripts/test-clean-room.mjs"
 
 echo "=== 7. Dogfood Sample-Run Verification ==="
@@ -35,5 +35,9 @@ fi
 echo "=== 8. Repo Doctor Check ==="
 bash --norc --noprofile "$REPO_ROOT/scripts/doctor.sh" "$REPO_ROOT"
 
+echo "=== 9. Security & Secret Scan ==="
+node "$REPO_ROOT/scripts/scan-secrets.mjs" --self-test
+node "$REPO_ROOT/scripts/scan-secrets.mjs"
+
 echo ""
-echo "ALL 8 QUALITY GATES PASSED."
+echo "ALL 9 QUALITY GATES PASSED."

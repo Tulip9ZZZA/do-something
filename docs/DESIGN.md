@@ -1,92 +1,86 @@
 # Design Document: `do-something`
 
-## 1. Architecture Overview
+## 1. Architecture Overview & System Boundary
 
-`do-something` is a single-source, evidence-carrying open-source launch system. It has 12 focused agent roles and 19 installable skills. The guided path helps a hesitant first-time author, while the Professional Engineering Track adds architecture, dependency-aware delivery, production readiness, and maintainership.
+`do-something` is a single-source, evidence-carrying open-source launch system with 12 focused agent roles and 19 installable skills. The guided path helps a hesitant first-time author ship a clean v1, while the Professional Engineering Track adds architecture, dependency-aware delivery, production readiness, and maintainership.
 
+```text
+src/                          (SINGLE SOURCE OF TRUTH: edit only here)
+  agents/                     (12 agent role specs)
+  skills/                     (19 SKILL.md specs + references/)
+  hooks/                      (safety-guard.sh destructive command & secret guard)
+       |
+       v  scripts/compile-adapters.mjs (compile once, check drift in CI)
+.claude/                      (Claude Code skills, agents, automatic PreToolUse hook)
+.codex/                       (Codex skills with openai.yaml invocation policy)
+.agents/                      (Universal .agents/ skill layout + invocation rules)
 ```
-src/
-  agents/     (12 agent role specs, single source of truth)
-  skills/     (19 SKILL.md specs + references/, single source of truth)
-  hooks/      (safety-guard.sh destructive command & secret guard)
-      |
-      v  scripts/compile-adapters.mjs (compile once, serve everywhere)
-.claude/      (Claude Code skills, agents, hook settings)
-.codex/       (Codex skills with openai.yaml invocation policy)
-.agents/      (Universal .agents/ skill layout + invocation rules)
-```
 
-Project state lives on disk in `.do-something/` inside the user's repo:
-- `brief.md`: One-page Idea Brief (problem, audience, definition of done, out of scope).
-- `plan.md`: Minimal viable scope, ordered build steps, and a single `## Next Step` cursor.
-- `decisions.md`: Plain-language record of key choices (license, stack, brand direction).
-- `ledger.md`: Append-only receipts (exact command run, observed output, timestamp).
+### System Boundary & External Dependencies
+- **Inside the boundary**: Markdown agent/skill definitions (`src/`), zero-dependency Node.js CLI (`bin/do-something.mjs`), adapter compiler and verification scripts (`scripts/`), and POSIX shell safety hook (`src/hooks/safety-guard.sh`).
+- **Outside the boundary (external dependencies)**: Node.js `>=18.0.0`, Git, optional POSIX Bash (for automatic Claude Code hook execution), and the user's chosen coding agent harness.
+- **Zero runtime npm dependencies, zero network calls, zero telemetry**: `do-something` never phones home, never stores user data off-machine, and never requires `npm install` to run.
 
-No external memory server, no analytics, no telemetry, and no research wiki layer exist in this pack.
+## 2. Single State Owners & Public Seams
 
-## 2. Stack Attribution and Overlap Resolution
+Every piece of important state has exactly one owner:
 
-G stack (`garrytan/gstack`, MIT), P stack (`cursor/plugins/pstack`, MIT), and M stack (`mattpocock/skills`, MIT) overlap in orchestration, review, and verification. `do-something` ships **one** orchestrator (`do-something` / `start`) and resolves each overlap explicitly:
-
-| Responsibility | Winning Stack | Why it won over the overlapping alternative |
+| State / Artifact | Single Owner | Public Seam |
 |---|---|---|
-| Single front-door orchestrator (`start`) | **G stack** router + **planning-with-files** cursor | G's single router with available-skills guardrails is simpler for beginners than P's 22-playbook `/poteto-mode` selector, which assumes senior engineers picking playbooks. |
-| Idea sharpening (`sharpen-idea`) | **M stack** `grilling` + **G stack** `office-hours` challenge | M's frontier-round format (one question + recommended answer) is kinder and clearer for beginners than open-ended interrogation; G's office-hours framing keeps the idea grounded in a real user problem. |
-| Planning & scoping (`scope`, `plan`) | **M stack** `domain-modeling`/`codebase-design` + **G stack** `autoplan` | Enforces "smallest thing that is genuinely useful" with plain domain terms instead of multi-phase enterprise specs. |
-| Building (`build-tdd`) | **M stack** `tdd` + **P stack** investigate-first | M's vertical-slice red-green loop at public seams pairs naturally with P's rule to read existing code before changing it. |
-| Debugging (`debug`) | **M stack** `diagnosing-bugs` | M's 6-phase loop (tight red repro -> minimize -> 3-5 falsifiable hypotheses -> fix + regression test) is concrete and beginner-safe. |
-| Code review & anti-slop (`review`) | **P stack** `unslop` + `interrogate` + **G stack** blocking-only bar | P's concrete anti-slop rule list and "prove every finding or mark it unverified" rule beat G's 13-specialist panel, which is too heavy for small first-time repos. |
-| Verification (`verify`) | **P stack** `principle-prove-it-works` + **G stack** receipts | P's rule ("run the real artifact, never proxies") plus G's receipt log ("no receipt, no done") gives airtight proof without needing G's 234 helper CLIs. |
-| Beginner help (`help`) | **P stack** `poteto-help` | Answers in one clear sentence without spending tokens on unrequested work. |
-| Destructive command guard (`safety-guard`) | **G stack** `careful` | G's fail-closed decision + fail-open harness pattern beats M's simpler `block-dangerous-git.sh` substring grep, which blocks safe pushes and lacks secret checks. |
-| Packaging & skill metadata | **M stack** invocation model + `anthropics/skills` classifier + `wshobson/agents` compiler | Combines M's user-vs-model invocation discipline, Anthropic's trigger/exclusion descriptions, and Wshobson's compile-once adapter generation. |
+| Source skills, agents, hook (`src/`) | Contributors / maintainers | `npm run build:adapters` + `npm run verify` |
+| Compiled adapters (`.claude/`, `.codex/`, `.agents/`) | `scripts/compile-adapters.mjs` | Never hand-edited; enforced by `npm run check:drift` |
+| Install ownership & backup pointer (`.do-something-install.json`) | `bin/do-something.mjs` | `init [--dry-run] [--force]`, `status`, `doctor` |
+| User project workflow state (`.do-something/{brief,plan,decisions,ledger}.md`) | Active skill via `/start` cursor | Single `## Next Step` cursor in `plan.md` + append-only `ledger.md` |
 
-## 3. Agent Roster (12 Roles, Kept Distinct)
+## 3. Core Invariants
 
-All 12 roles from the specification are kept as focused markdown specs in `src/agents/` so each hand-off has one clear job and short context load:
+1. **Zero adapter drift**: Compiled files in `.claude/`, `.codex/`, and `.agents/` must byte-match `scripts/compile-adapters.mjs` output from `src/`.
+2. **No silent overwrites**: `bin/do-something.mjs init` never overwrites an existing file not listed in `.do-something-install.json` unless `--force` is passed (which first writes a timestamped `.do-something-backup-*` copy).
+3. **Zero side effects on dry-run / status**: `init --dry-run` and `status` never create directories or modify files.
+4. **Fail-closed decision, fail-open harness**: `src/hooks/safety-guard.sh` denies matched destructive or secret-staging commands, but exits allow on unexpected harness JSON errors so it never bricks normal coding sessions.
+5. **No receipt, no "done"**: No skill or release step may claim completion without an observed command receipt in `.do-something/ledger.md` or `docs/VERIFICATION.md`; unverified claims are labeled `UNVERIFIED`.
 
-1. `do-something`: Front-door orchestrator. Detects project stage (idea / half-built / built-unshipped), routes to one next step, maintains `.do-something/`.
-2. `idea-sharpener`: Interviews kindly one question at a time with a recommended answer; produces `.do-something/brief.md`.
-3. `planner`: Turns the Idea Brief into minimal viable scope and ordered steps in `.do-something/plan.md`.
-4. `builder`: Investigates first, then builds in small TDD vertical slices.
-5. `debugger`: Reproduces, isolates, hypothesizes, fixes, and adds a regression test.
-6. `reviewer`: Independent code review + anti-slop pass; marks unverified claims as unverified.
-7. `qa-verifier`: Runs install, tests, and README quickstart from a clean directory; writes receipts to `.do-something/ledger.md`.
-8. `repo-polisher`: Scaffolds or repairs folder layout, LICENSE, community docs, `.github/` CI/templates, `AGENTS.md`, and health score.
-9. `brand-designer`: Guides 3 visual directions, writes hand-crafted SVGs, renders PNGs for visual checks, and writes `brand/BRAND.md`.
-10. `readme-writer`: Writes a factual 7-part README grounded in the actual repo plus `docs/DEMO_TODO.md`.
-11. `launcher`: Runs final launch checklist, release notes, git tag guidance, and plain-language announcement kit.
-12. `safety-guard`: Blocks destructive commands and secret commits via hook (where supported) or plain instructions.
+## 4. Failure, Timeout, Retry & Cancellation Behavior
 
-## 4. Skill Roster (19 Skills)
+- **CLI (`bin/do-something.mjs`)**: Validates commands, flags, target folder type, and manifest JSON before writing. On failure, prints `Error (<action>): <cause>` and `Next step: <safe action>` and exits `1` without partial writes. `doctor` applies a 10-second timeout to the `bash` hook self-test and reports a clear fix if Bash is unavailable.
+- **Safety hook (`src/hooks/safety-guard.sh`)**: Pure local stdin inspection with no network calls or loops. Runs in milliseconds; malformed input fails open with exit `0`.
+- **Quality gate runner (`scripts/run-all-gates.sh`)**: Runs with `set -euo pipefail` (fail-closed on first failing gate). Safe to cancel with `Ctrl+C` and re-run idempotently; clean-room tests clean up temporary folders in a `finally` block.
+- **Retry policy**: Every CLI command and verification gate is idempotent and safe to re-run directly after fixing the reported cause.
 
-### User-invoked skills (`disable-model-invocation: true` in Claude, `allow_implicit_invocation: false` in Codex)
-Orchestration and milestone skills are human-triggered so the agent never hijacks a session:
-- `start`: Front-door router and state tracker.
-- `help`: Tells a nervous beginner their exact next step in one sentence.
-- `sharpen-idea`: Turns a rough idea into `.do-something/brief.md`.
-- `scope`: Trims the Idea Brief to the smallest useful v1.
-- `plan`: Produces an ordered build plan in `.do-something/plan.md`.
-- `architecture`: Makes boundaries, invariants, failure behavior, and tradeoffs explicit.
-- `delivery`: Converts accepted work into dependency-aware vertical slices with readiness and completion criteria.
-- `production-readiness`: Reviews security, reliability, data, compatibility, operations, and user trust.
-- `maintainership`: Prepares the contributor, support, issue, release, and maintenance surface.
-- `polish-repo`: Sets up professional repo files, CI, and health score.
-- `make-logo`: Creates 3 SVG logo directions, social preview, and PNG legibility checks.
-- `brand-kit`: Creates color palette (with WCAG contrast), safe fonts, and `brand/BRAND.md`.
-- `write-readme`: Drafts the 7-part README from real repo facts + `docs/DEMO_TODO.md`.
-- `launch-check`: Final ship gate, release notes, tagging, and announcement kit.
+## 5. Stack Attribution, Overlap Resolution & Revisit Signals
 
-### Model-invoked skills (agent can invoke automatically when triggers match)
-Engineering habits and guards stay model-reachable:
-- `build-tdd`: Investigate-first, red-green vertical-slice implementation.
-- `debug`: 6-phase systematic bug diagnosis.
-- `review`: Independent code review and anti-slop pass.
-- `verify`: Clean-directory execution and receipt recording.
-- `safety-guard`: Destructive command and secret-commit guard.
+G stack (`garrytan/gstack`, MIT), P stack (`cursor/plugins/pstack`, MIT), and M stack (`mattpocock/skills`, MIT) overlap in orchestration, review, and verification. `do-something` ships **one** orchestrator (`do-something` / `start`) and documents every choice with alternatives, tradeoffs, and revisit signals:
 
-## 5. Rejected Ideas and Non-Goals
+| Responsibility | Winning Stack | Alternative Rejected | Tradeoff | Revisit Signal |
+|---|---|---|---|---|
+| Single front-door orchestrator (`start`) | **G stack** router + **planning-with-files** cursor | P stack 22-playbook `/poteto-mode` selector | Less power-user shorthand for senior engineers, much lower cognitive load for beginners. | Users repeatedly ask for multi-playbook macros inside `/start`. |
+| Idea sharpening (`sharpen-idea`) | **M stack** `grilling` + **G stack** `office-hours` | Open-ended interview | Slightly slower than a one-shot prompt, prevents vague scopes. | Users abandon before finishing `brief.md`. |
+| Planning & scoping (`scope`, `plan`) | **M stack** `domain-modeling`/`codebase-design` + **G stack** `autoplan` | Multi-phase enterprise PRD | Lighter specs; relies on `/architecture` and `/delivery` when projects grow. | Larger repos need formal RFC templates by default. |
+| Building (`build-tdd`) | **M stack** `tdd` + **P stack** investigate-first | Code-first, test-later | Adds upfront test writing, prevents silent regressions. | Users on pure static/doc projects hit friction with TDD wording. |
+| Debugging (`debug`) | **M stack** `diagnosing-bugs` | Ad-hoc trial-and-error | Takes an extra step to write a repro, cuts circular fixes. | Repro setup exceeds 5 minutes on GUI-only apps. |
+| Code review & anti-slop (`review`) | **P stack** `unslop` + `interrogate` + **G stack** blocking-only bar | G stack 13-specialist panel | Fewer specialist perspectives, far lower token cost and noise. | Security-critical repos need dedicated threat-model review pass. |
+| Verification (`verify`) | **P stack** `principle-prove-it-works` + **G stack** receipts | Proxy/mock-only checks | Requires real local execution, catches broken quickstarts. | Projects need containerized or remote integration test runners. |
+| Destructive command guard (`safety-guard`) | **G stack** `careful` (fail-closed decision, fail-open harness) | M stack substring grep (`block-dangerous-git.sh`) | Pattern matching is not an OS sandbox, blocks real accidents without false-blocking safe pushes. | Harnesses adopt native permission policies that supersede shell hooks. |
+| Adapter packaging | **M stack** invocation + `anthropics/skills` classifier + `wshobson/agents` compiler | Hand-maintaining 3 folders | Requires running `npm run build:adapters` after edits, guarantees zero drift. | A 4th major agent harness requires a new adapter target. |
 
-- **No Karpathy LLM Wiki / memory layer / telemetry / benchmarks**: Excluded per scope. Disk state in `.do-something/` is sufficient and transparent.
-- **No REELFORGE or video-specific logic**: Only the gate pattern and CI structure from `05_LAUNCH_READY_STARTER_REPO/` were reused.
-- **No runtime npm dependencies**: Zero-dependency Node.js (`>=18`) + POSIX bash scripts avoid install breakage and keep clean-room tests under 2 seconds.
+## 6. Agent Roster (12 Roles) & Skill Roster (19 Skills)
+
+All 12 roles stay distinct in `src/agents/` so each hand-off has one clear job and short context load: `do-something`, `idea-sharpener`, `planner`, `builder`, `debugger`, `reviewer`, `qa-verifier`, `repo-polisher`, `brand-designer`, `readme-writer`, `launcher`, and `safety-guard`.
+
+- **User-invoked skills (14)** (`disable-model-invocation: true` in Claude, `allow_implicit_invocation: false` in Codex): `start`, `help`, `sharpen-idea`, `scope`, `plan`, `architecture`, `delivery`, `production-readiness`, `maintainership`, `polish-repo`, `make-logo`, `brand-kit`, `write-readme`, `launch-check`.
+- **Model-invoked skills (5)**: `build-tdd`, `debug`, `review`, `verify`, `safety-guard`.
+
+## 7. Delivery Slices & Scope Log
+
+`do-something` itself follows vertical-slice delivery:
+
+| Slice | Definition of Ready | Definition of Done | Scope Changes Recorded |
+|---|---|---|---|
+| **v0.1.0 Core Pack** | Vault evidence (`docs/EVIDENCE.md`) and G/P/M overlap rules finalized. | 12 agents, 15 skills, CLI installer, brand kit PNG checks, dogfood `snapdate` run, 8 gates passing. | Excluded Karpathy LLM Wiki/memory/telemetry and REELFORGE video logic explicitly. |
+| **v0.2.0 Professional Track & Hardening** | Maximum-Potential Checklist adopted (`docs/MAXIMUM-POTENTIAL-CHECKLIST.md`). | Added 4 pro skills (`architecture`, `delivery`, `production-readiness`, `maintainership`), safe CLI `--dry-run`/`--force`/manifest/flag validation, secret scanner (Gate 9), CLI failure-path tests, compatibility/release runbooks, and evidence-backed checklist. | Expanded skill count from 15 to 19; deferred npm publish and live demo GIF (explicitly marked `UNVERIFIED`). |
+
+## 8. Non-Goals
+
+- **No memory layer, analytics, telemetry, or benchmarks**: Disk state in `.do-something/` is transparent and sufficient.
+- **No auto-publishing**: The user always reviews and runs `git push` or `npm publish` themselves.
+- **No runtime npm dependencies**: Keeps clean-room installs fast, offline-friendly, and free of supply-chain churn.

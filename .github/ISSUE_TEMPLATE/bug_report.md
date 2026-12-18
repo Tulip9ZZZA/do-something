@@ -7,17 +7,22 @@ labels: bug
 ## What happened?
 (One or two plain sentences.)
 
-## What did you run?
+## Expected vs. actual behavior
+- **Expected**:
+- **Actual**:
+
+## Exact command or skill you ran
 ```bash
-# Paste the exact command or skill you ran
+# Paste the exact command or /skill you ran
 ```
 
-## What did you see?
+## Output or error (remove any secrets first)
 ```text
-# Paste the error or output (remove any secrets first)
+# Paste the error, plus output of `node bin/do-something.mjs status` if relevant
 ```
 
 ## Environment
 - OS:
 - Node version (`node -v`):
+- `do-something` version (`node bin/do-something.mjs --version`):
 - Agent harness (Claude Code / Codex / other):
